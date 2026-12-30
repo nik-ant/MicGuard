@@ -1,19 +1,29 @@
 # Homebrew
 
-MicGuard has no public tap yet. A script creates a source archive in `dist` and a matching formula in `Formula` for local installation. Both folders are generated and are not stored in Git.
+## Installing and updating
 
 ```sh
-./scripts/package-homebrew.sh
-brew install --formula ./Formula/micguard.rb
+brew install nik-ant/tap/micguard
 micguard
 ```
 
-If your Homebrew version requires a tap, create one with `brew tap-new local/micguard`, copy the formula into its `Formula` folder, and run `brew install local/micguard/micguard`.
+Homebrew builds MicGuard on your Mac, which requires Xcode 15 or later. To update:
 
-The agent uses a path that stays valid after `brew upgrade`.
+```sh
+brew upgrade micguard && micguard service install
+```
 
-## Publishing
+`service install` restarts the background agent with the new version. To remove MicGuard together with its agent and settings, run `micguard uninstall`.
 
-Replace the formula's local `file://` URL with the URL of a published, immutable archive; the SHA256 must match that archive. The homepage currently points to the project that inspired MicGuard and should be replaced as well.
+## Publishing a release
+
+The formula is in [nik-ant/homebrew-tap](https://github.com/nik-ant/homebrew-tap).
+
+1. Change `version` in `Sources/MicGuard/main.swift`, run the tests, and push to `main`.
+2. Create a GitHub release with the tag `v` followed by the version, such as `v0.1.0`.
+3. Run `./scripts/package-homebrew.sh`. It downloads the release archive and writes `Formula/micguard.rb` with its checksum.
+4. Copy the formula to the tap's `Formula` folder and push it.
+
+To test a formula before publishing, set `ARCHIVE_URL` to a local `file://` archive. Do not move a published tag: the checksum would no longer match.
 
 Return to the [project overview](../README.md).

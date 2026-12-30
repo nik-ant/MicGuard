@@ -33,16 +33,18 @@
 
 ## Quick start
 
-Requires macOS 13 or later and Xcode Command Line Tools with Swift 5.9 or later.
+Requires macOS 13 or later and Xcode 15 or later.
 
-1. Build MicGuard from the project folder:
+1. Install MicGuard with [Homebrew](https://brew.sh):
 
    ```sh
-   swift build -c release
+   brew install nik-ant/tap/micguard
    ```
 
-2. Double-click [MicGuard.command](MicGuard.command) in Finder, or run `.build/release/micguard`.
+2. Run `micguard` in a terminal.
 3. Choose **2**, then enter the number of your microphone. Protection turns on, and the MicGuard icon appears in the menu bar. You can close the terminal.
+
+To build from source without Homebrew, see [Usage](docs/USAGE.md#from-source).
 
 To use a headset microphone for a call, click the icon and choose **Use _headset_ for 1 Hour**.
 
@@ -84,7 +86,7 @@ swift test
 
 The tests cover microphone selection, settings, pauses, notification rules, the agent path, and menu contents. They do not change the system microphone or the installed agent, and they do not verify behavior with real Bluetooth devices.
 
-`Sources/MicGuardCore` contains the tested logic. `Sources/MicGuard` contains CoreAudio access, the agent, the menu bar icon, and the command line. For a local Homebrew package, see [Homebrew](docs/HOMEBREW.md).
+`Sources/MicGuardCore` contains the tested logic. `Sources/MicGuard` contains CoreAudio access, the agent, the menu bar icon, and the command line. For the Homebrew formula and releases, see [Homebrew](docs/HOMEBREW.md).
 
 </details>
 
@@ -92,7 +94,7 @@ The tests cover microphone selection, settings, pauses, notification rules, the 
 
 - [Usage](docs/USAGE.md) — menu bar icon, terminal menu, commands, and troubleshooting.
 - [Protection behavior](docs/PROTECTION.md) — selection rules, timing, pauses, and limitations.
-- [Homebrew](docs/HOMEBREW.md) — building and installing a local package.
+- [Homebrew](docs/HOMEBREW.md) — installing, updating, and publishing a release.
 
 ## License
 

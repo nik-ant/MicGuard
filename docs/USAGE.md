@@ -2,17 +2,34 @@
 
 ## Installation
 
+### Homebrew
+
+```sh
+brew install nik-ant/tap/micguard
+micguard
+```
+
+Then choose **2** and enter the number of your microphone. Run MicGuard as your regular user, without sudo.
+
+### From source
+
 1. Run `swift build -c release` in the project folder.
 2. Open `MicGuard.command`, or run `.build/release/micguard` in a terminal.
 3. Choose **2** and enter the number of your microphone.
 
-Run MicGuard as your regular user, without sudo. When it runs from the `.build` folder, turning protection on copies the executable to `~/.local/bin/micguard`, and the background agent uses that copy. Cleaning or moving the project does not affect protection. An executable in any other location is used where it is, so put it in a permanent place first.
+When MicGuard runs from the `.build` folder, turning protection on copies the executable to `~/.local/bin/micguard`, and the background agent uses that copy. Cleaning or moving the project does not affect protection. An executable in any other location is used where it is, so put it in a permanent place first.
 
 The commands below assume that `~/.local/bin` is in your `PATH`. Otherwise use the full path, `~/.local/bin/micguard`.
 
 ## Updating
 
-Rebuild the project and update the agent:
+With Homebrew:
+
+```sh
+brew upgrade micguard && micguard service install
+```
+
+From source:
 
 ```sh
 swift build -c release && .build/release/micguard service install
@@ -82,7 +99,7 @@ micguard uninstall
 
 `micguard stop` turns protection off, ends the background process, and disables startup at login. Your microphone choices are kept.
 
-`micguard uninstall` also deletes the settings, the log, the notification app, the running executable, and the copy in `~/.local/bin`. It asks you to type `DELETE` first. The project folder is kept. For a Homebrew installation it runs `brew uninstall micguard`.
+`micguard uninstall` also deletes the settings, the log, the notification app, the running executable, and the copy in `~/.local/bin`. It asks you to type `DELETE` first. The project folder is kept. For a Homebrew installation it runs `brew uninstall micguard`. Running only `brew uninstall micguard` leaves the background agent and settings behind.
 
 ## Troubleshooting
 
