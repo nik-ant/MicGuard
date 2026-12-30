@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p dist Formula
-COPYFILE_DISABLE=1 tar -czf dist/micguard-0.1.0.tar.gz Package.swift Sources Tests
+COPYFILE_DISABLE=1 tar -czf dist/micguard-0.1.0.tar.gz Package.swift Sources Tests assets
 archive="$(pwd)/dist/micguard-0.1.0.tar.gz"
 checksum=$(shasum -a 256 "$archive" | cut -d ' ' -f 1)
 cat > Formula/micguard.rb <<RUBY

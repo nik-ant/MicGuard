@@ -82,12 +82,12 @@ micguard uninstall
 
 `micguard stop` turns protection off, ends the background process, and disables startup at login. Your microphone choices are kept.
 
-`micguard uninstall` also deletes the settings, the log, the running executable, and the copy in `~/.local/bin`. It asks you to type `DELETE` first. The project folder is kept. For a Homebrew installation it runs `brew uninstall micguard`.
+`micguard uninstall` also deletes the settings, the log, the notification app, the running executable, and the copy in `~/.local/bin`. It asks you to type `DELETE` first. The project folder is kept. For a Homebrew installation it runs `brew uninstall micguard`.
 
 ## Troubleshooting
 
 - **No icon in the menu bar:** run `micguard status`. If the agent is loaded, run `micguard icon on` and check whether macOS hides the icon because the menu bar is full.
-- **No notifications:** they are sent through `osascript`, so macOS lists them under **Script Editor**. Allow them in System Settings > Notifications.
+- **No notifications:** allow **MicGuard** in System Settings > Notifications. If MicGuard could not create its notification app, they appear under **Script Editor** instead; run `micguard service install` to try again.
 - **The microphone does not switch back:** check that protection is on and not paused, then read `micguard logs`.
 - **Unreadable settings:** run `micguard stop`. The damaged file is kept as `config.invalid.json`, and the settings are reset.
 

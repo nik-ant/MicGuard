@@ -28,6 +28,12 @@ final class ScreenTests: XCTestCase {
         XCTAssertTrue(protectionLine(locked: true, agentLoaded: false, pausedUntil: "14:30", style: plain).contains("not running"))
     }
 
+    func testEmbeddedIconMatchesProjectIcon() throws {
+        let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let file = try String(contentsOf: project.appendingPathComponent("assets/icon.svg"), encoding: .utf8)
+        XCTAssertEqual(iconSVG, file.trimmingCharacters(in: .newlines))
+    }
+
     func testColorsOnlyWhenEnabled() {
         XCTAssertEqual(plain.green("x"), "x")
         XCTAssertEqual(Style(enabled: true).green("x"), "\u{1B}[32mx\u{1B}[0m")

@@ -63,6 +63,7 @@ func runningExecutable() throws -> URL {
     guard let url = Bundle.main.executableURL?.resolvingSymlinksInPath() else { throw Failure("Cannot locate executable") }
     return url
 }
+let version = "0.1.0"
 let label = "local.micguard.agent"
 let domain = "gui/\(getuid())"
 let plistURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/\(label).plist")
@@ -84,6 +85,10 @@ func install() throws {
     try data.write(to: plistURL, options: .atomic)
     try launchctl(["bootout", "\(domain)/\(label)"], allowFailure: true)
     try launchctl(["bootstrap", domain, plistURL.path])
+    do {
+        try installNotificationApp(from: source)
+        if (try? load())?.notifications ?? true { notify("") }
+    } catch { fputs("micguard: Notifications will appear under Script Editor: \(error)\n", stderr) }
 }
 let stopURL = root.appendingPathComponent("stop-request")
 func removeIfPresent(_ url: URL) throws {
@@ -122,6 +127,7 @@ func uninstallApplication() throws -> Bool {
     // Delete only known application data, never an entire project directory.
     for name in ["config.json", "config.invalid.json", "stop-request", "daemon.lock"] { try removeIfPresent(root.appendingPathComponent(name)) }
     try removeIfPresent(logURL)
+    try removeNotificationApp()
     if (try FileManager.default.contentsOfDirectory(atPath: root.path)).isEmpty { try FileManager.default.removeItem(at: root) }
     if let prefix {
         let brew = prefix.appendingPathComponent("bin/brew")
@@ -131,14 +137,6 @@ func uninstallApplication() throws -> Bool {
     } else { for url in binaries { try removeIfPresent(url) } }
     print("MicGuard uninstalled.")
     return true
-}
-/// The executable has no app bundle, which UserNotifications requires, so osascript shows the message.
-func notify(_ message: String) {
-    let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-    // The text is passed as an argument, so device names are never interpreted as script.
-    p.arguments = ["-e", "on run argv", "-e", "display notification (item 1 of argv) with title \"MicGuard\"", "-e", "end run", message]
-    p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
-    do { try p.run() } catch { log("Cannot show notification: \(error)") }
 }
 func daemon() throws {
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -235,7 +233,7 @@ func setNotifications(_ enabled: Bool) throws -> String {
     var c = try load(); c.notifications = enabled; try save(c)
     guard enabled else { return "Notifications are off" }
     notify("Notifications are on.")
-    return "Notifications are on. If no test notification appears, allow them for Script Editor in System Settings > Notifications."
+    return "Notifications are on. If no test notification appears, allow them for MicGuard in System Settings > Notifications."
 }
 func setMenuBarIcon(_ visible: Bool) throws -> String {
     var c = try load(); c.menuBarIcon = visible; try save(c)
@@ -381,7 +379,7 @@ do {
         if !args.isEmpty { try require(1) }; menu()
     case "--help", "help":
         if !args.isEmpty { try require(1) }; print(help)
-    case "--version": try require(1); print("0.1.0")
+    case "--version": try require(1); print(version)
     case "list":
         try require(1); let active = try current()
         for d in try devices() { print("\(d.id == active ? "*" : " ") \(d.id)\t\(d.name)\t\(d.bluetooth ? "Bluetooth" : "non-Bluetooth")\t\(d.uid)") }
@@ -433,6 +431,7 @@ do {
             if FileManager.default.fileExists(atPath: plistURL.path) { try FileManager.default.removeItem(at: plistURL) }; print("Launch agent removed")
         default: throw Failure("Unknown service action")
         }
+    case "notify": try require(2); sendNotification(args[1]) // Used by the notification app.
     case "daemon": try require(1); try daemon()
     default: throw Failure("Unknown command: \(command). Run micguard --help")
     }

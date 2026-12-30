@@ -21,13 +21,14 @@ During a pause MicGuard does not change the input. Protection returns within a f
 
 ## Notifications
 
-MicGuard sends a notification when it switches the microphone back, uses another one because the primary is not available, finds no suitable microphone, or ends a pause. The same message is shown at most once a minute.
+MicGuard sends a notification when it switches the microphone back, uses another one because the primary is not available, finds no suitable microphone, or ends a pause. The same message is shown at most once a minute. A small app, `MicGuard.app` in the settings folder, sends them so that they carry MicGuard's name and icon. It runs only for a moment and is not meant to be opened.
 
 ## Files
 
 | File | Contents |
 | --- | --- |
 | `~/Library/Application Support/MicGuard/config.json` | Settings |
+| `~/Library/Application Support/MicGuard/MicGuard.app` | Sends notifications |
 | `~/Library/LaunchAgents/local.micguard.agent.plist` | Startup at login |
 | `~/Library/Logs/MicGuard.log` | Activity and errors; emptied when it exceeds 1 MB |
 | `~/.local/bin/micguard` | The agent's executable for source builds |
