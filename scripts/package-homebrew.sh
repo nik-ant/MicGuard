@@ -16,7 +16,6 @@ class Micguard < Formula
   desc "Keep the system microphone off Bluetooth headsets"
   homepage "https://github.com/nik-ant/MicGuard"
   url "$url"
-  version "$version"
   sha256 "$checksum"
   license "MIT"
 
