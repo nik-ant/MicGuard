@@ -77,7 +77,7 @@ func runningExecutable() throws -> URL {
     guard let url = Bundle.main.executableURL?.resolvingSymlinksInPath() else { throw Failure("Cannot locate executable") }
     return url
 }
-let version = "0.1.0"
+let version = "0.1.1"
 let label = "local.micguard.agent"
 let domain = "gui/\(getuid())"
 let plistURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/\(label).plist")
