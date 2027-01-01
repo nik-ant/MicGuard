@@ -20,6 +20,15 @@ final class ScreenTests: XCTestCase {
         XCTAssertEqual(microphoneLines([], config: Config(primary: "gone"), active: 0, style: plain), ["  gone  primary, not connected"])
     }
 
+    func testDisconnectedMicrophonesUseRememberedNames() {
+        let config = Config(primary: "gone", fallbacks: ["lost", "unnamed"], names: ["gone": "Desk Mic", "lost": "Webcam"])
+        XCTAssertEqual(microphoneLines([], config: config, active: 0, style: plain), [
+            "  Desk Mic  primary, not connected",
+            "  Webcam  fallback 1, not connected",
+            "  unnamed  fallback 2, not connected",
+        ])
+    }
+
     func testProtectionLineReportsStoppedAgent() {
         XCTAssertEqual(protectionLine(locked: true, agentLoaded: true, style: plain), "Protection is on")
         XCTAssertTrue(protectionLine(locked: true, agentLoaded: false, style: plain).contains("not running"))

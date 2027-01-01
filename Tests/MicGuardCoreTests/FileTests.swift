@@ -17,7 +17,7 @@ final class FileTests: XCTestCase {
     func testMissingFileGivesDefaults() throws { XCTAssertEqual(try Config.load(from: config), Config()) }
 
     func testSaveAndLoad() throws {
-        let value = Config(primary: "a", fallbacks: ["b", "c"], locked: true, pausedUntil: Date(timeIntervalSinceReferenceDate: 1000), notifications: false, menuBarIcon: false)
+        let value = Config(primary: "a", fallbacks: ["b", "c"], locked: true, pausedUntil: Date(timeIntervalSinceReferenceDate: 1000), notifications: false, menuBarIcon: false, names: ["a": "Desk Mic"])
         try value.save(to: config)
         XCTAssertEqual(try Config.load(from: config), value)
     }

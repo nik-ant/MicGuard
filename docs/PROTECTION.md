@@ -9,7 +9,7 @@ MicGuard uses the first available device in this order:
 3. The built-in microphone.
 4. A USB microphone.
 
-Bluetooth microphones are never selected by protection. Other inputs, such as virtual devices and iPhone microphones, are used only if you choose them as the primary or a fallback. MicGuard stores each device's stable UID and keeps it while the device is disconnected. If no suitable microphone is available, the system input is left unchanged until one connects.
+Bluetooth microphones are never selected by protection. Other inputs, such as virtual devices and iPhone microphones, are used only if you choose them as the primary or a fallback. MicGuard stores each device's stable UID and last known name and keeps them while the device is disconnected. Devices that macOS does not allow as the system input are ignored. If no suitable microphone is available, the system input is left unchanged until one connects.
 
 ## Timing
 

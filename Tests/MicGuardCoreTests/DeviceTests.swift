@@ -32,6 +32,23 @@ final class DeviceTests: XCTestCase {
         XCTAssertNil(resolve(Config(primary: "headset", fallbacks: ["headset-le"]), [headset, headsetLE]))
     }
 
+    func testOnlyDevicesAllowedAsSystemInputAreSelectable() {
+        XCTAssertTrue(isSelectableInput(hasChannels: true, alive: true, canBeDefault: 1))
+        XCTAssertTrue(isSelectableInput(hasChannels: true, alive: true, canBeDefault: nil))
+        XCTAssertFalse(isSelectableInput(hasChannels: true, alive: true, canBeDefault: 0))
+        XCTAssertFalse(isSelectableInput(hasChannels: false, alive: true, canBeDefault: 1))
+        XCTAssertFalse(isSelectableInput(hasChannels: true, alive: false, canBeDefault: 1))
+    }
+
+    func testNamesAreRememberedForChosenDevicesOnly() {
+        var config = Config(primary: "usb", fallbacks: ["a-virtual"], names: ["usb": "Old", "a-virtual": "Kept", "dropped": "X"])
+        config.rememberNames([usb, builtIn])
+        XCTAssertEqual(config.names, ["usb": "USB", "a-virtual": "Kept"])
+        config.rememberNames([Device(id: 2, uid: "usb", name: "", transport: kAudioDeviceTransportTypeUSB)])
+        XCTAssertEqual(config.name(of: "usb"), "USB")
+        XCTAssertEqual(config.name(of: "other"), "other")
+    }
+
     func testMatchByUIDNameAndID() throws {
         for query in ["usb", "USB", "2"] { XCTAssertEqual(try match(query, [builtIn, usb]).uid, "usb") }
         XCTAssertThrowsError(try match("missing", [builtIn, usb]))

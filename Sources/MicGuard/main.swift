@@ -9,8 +9,8 @@ let system = AudioObjectID(kAudioObjectSystemObject)
 func address(_ selector: AudioObjectPropertySelector, _ scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) -> AudioObjectPropertyAddress {
     AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
 }
-func scalar(_ id: AudioObjectID, _ selector: AudioObjectPropertySelector, initial: UInt32) throws -> UInt32 {
-    var a = address(selector), value = initial, size = UInt32(MemoryLayout<UInt32>.size)
+func scalar(_ id: AudioObjectID, _ selector: AudioObjectPropertySelector, _ scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal, initial: UInt32) throws -> UInt32 {
+    var a = address(selector, scope), value = initial, size = UInt32(MemoryLayout<UInt32>.size)
     try check(AudioObjectGetPropertyData(id, &a, 0, nil, &size, &value)); return value
 }
 func string(_ id: AudioObjectID, _ selector: AudioObjectPropertySelector) throws -> String {
@@ -34,8 +34,11 @@ func devices() throws -> [Device] {
             let buffer = UnsafeMutableRawPointer.allocate(byteCount: max(Int(bytes), MemoryLayout<AudioBufferList>.size), alignment: MemoryLayout<AudioBufferList>.alignment)
             defer { buffer.deallocate() }
             try check(AudioObjectGetPropertyData(id, &stream, 0, nil, &bytes, buffer))
-            guard UnsafeMutableAudioBufferListPointer(buffer.assumingMemoryBound(to: AudioBufferList.self)).contains(where: { $0.mNumberChannels > 0 }),
-                  try scalar(id, kAudioDevicePropertyDeviceIsAlive, initial: UInt32(0)) != 0 else { return nil }
+            guard isSelectableInput(
+                hasChannels: UnsafeMutableAudioBufferListPointer(buffer.assumingMemoryBound(to: AudioBufferList.self)).contains { $0.mNumberChannels > 0 },
+                alive: try scalar(id, kAudioDevicePropertyDeviceIsAlive, initial: 0) != 0,
+                canBeDefault: try? scalar(id, kAudioDevicePropertyDeviceCanBeDefaultDevice, kAudioDevicePropertyScopeInput, initial: 0)
+            ) else { return nil }
             return try Device(id: id, uid: string(id, kAudioDevicePropertyDeviceUID), name: string(id, kAudioObjectPropertyName), transport: scalar(id, kAudioDevicePropertyTransportType, initial: UInt32(0)))
         } catch { return nil } // A device may disappear during enumeration.
     }.sorted { $0.uid < $1.uid }
@@ -50,7 +53,18 @@ let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponen
 let configURL = root.appendingPathComponent("config.json")
 let invalidConfigURL = root.appendingPathComponent("config.invalid.json")
 func load() throws -> Config { try Config.load(from: configURL) }
-func save(_ config: Config) throws { try config.save(to: configURL) }
+func save(_ config: Config) throws {
+    var config = config
+    config.rememberNames((try? devices()) ?? [])
+    try config.save(to: configURL)
+}
+/// Picks up new names from the agent. Settings are read again right before writing so that a change
+/// made elsewhere in the meantime is not overwritten.
+func refreshNames(_ available: [Device]) throws {
+    let before = try load()
+    var after = before; after.rememberNames(available)
+    if after != before { try after.save(to: configURL) }
+}
 let home = FileManager.default.homeDirectoryForCurrentUser
 let installedURL = home.appendingPathComponent(".local/bin/micguard")
 let logURL = home.appendingPathComponent("Library/Logs/MicGuard.log")
@@ -165,7 +179,9 @@ func daemon() throws {
             // Resuming by hand clears pausedUntil; an expired pause leaves it set.
             let pauseEnded = wasPaused && config.pausedUntil != nil
             if wasPaused { log(pauseEnded ? "Pause ended" : "Resumed"); wasPaused = false }
-            guard let target = resolve(config, try devices()) else {
+            let available = try devices()
+            try? refreshNames(available) // Names are only for display, so a failure must not stop protection.
+            guard let target = resolve(config, available) else {
                 let message = "No safe input available; waiting for reconnection"
                 if message != lastError { announce("No suitable microphone is connected.", config) }
                 previousTarget = nil
@@ -322,7 +338,7 @@ func menu() {
                 }
             case "4":
                 guard !c.fallbacks.isEmpty else { throw Failure("No fallback microphones are set") }
-                let names = c.fallbacks.map { uid in available.first(where: { $0.uid == uid })?.name ?? "\(uid) (not connected)" }
+                let names = c.fallbacks.map { uid in available.first(where: { $0.uid == uid })?.name ?? "\(c.name(of: uid)) (not connected)" }
                 guard let index = try pick("Remove fallback", names) else { continue }
                 var updated = try load(); updated.fallbacks.removeAll { $0 == c.fallbacks[index] }
                 try save(updated); done("Fallback removed: \(names[index])")

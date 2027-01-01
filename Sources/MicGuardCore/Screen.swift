@@ -44,9 +44,9 @@ public func microphoneLines(_ devices: [Device], config: Config, active: AudioDe
         return "\(marker) \(isActive ? style.bold(name) : name)  \(style.dim(pad(kind(of: d), kindWidth)))\(role.isEmpty ? "" : "  " + role)"
     }
     let connected = Set(devices.map(\.uid))
-    if let primary = config.primary, !connected.contains(primary) { lines.append(style.dim("  \(primary)  primary, not connected")) }
+    if let primary = config.primary, !connected.contains(primary) { lines.append(style.dim("  \(config.name(of: primary))  primary, not connected")) }
     for (index, uid) in config.fallbacks.enumerated() where !connected.contains(uid) && uid != config.primary {
-        lines.append(style.dim("  \(uid)  fallback \(index + 1), not connected"))
+        lines.append(style.dim("  \(config.name(of: uid))  fallback \(index + 1), not connected"))
     }
     return lines
 }

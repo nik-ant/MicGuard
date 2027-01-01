@@ -13,6 +13,11 @@ public struct Device {
     public var bluetooth: Bool { transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE }
 }
 
+/// Whether macOS can use a device as the system input. `canBeDefault` is nil if the device does not say.
+public func isSelectableInput(hasChannels: Bool, alive: Bool, canBeDefault: UInt32?) -> Bool {
+    hasChannels && alive && canBeDefault != 0
+}
+
 /// Explicitly chosen devices come first, in order. Without one, only built-in and USB inputs are
 /// picked: virtual devices and iPhone microphones are used only when the user has chosen them.
 public func resolve(_ config: Config, _ available: [Device]) -> Device? {

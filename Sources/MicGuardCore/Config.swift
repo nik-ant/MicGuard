@@ -7,10 +7,13 @@ public struct Config: Codable, Equatable {
     public var pausedUntil: Date?
     public var notifications: Bool
     public var menuBarIcon: Bool
+    /// Last known names of the chosen microphones by UID, for showing them while disconnected.
+    public var names: [String: String]
 
-    public init(primary: String? = nil, fallbacks: [String] = [], locked: Bool = false, pausedUntil: Date? = nil, notifications: Bool = true, menuBarIcon: Bool = true) {
+    public init(primary: String? = nil, fallbacks: [String] = [], locked: Bool = false, pausedUntil: Date? = nil, notifications: Bool = true, menuBarIcon: Bool = true, names: [String: String] = [:]) {
         self.primary = primary; self.fallbacks = fallbacks; self.locked = locked
         self.pausedUntil = pausedUntil; self.notifications = notifications; self.menuBarIcon = menuBarIcon
+        self.names = names
     }
 
     // Missing keys get defaults, so adding a setting does not invalidate existing files.
@@ -22,7 +25,17 @@ public struct Config: Codable, Equatable {
         pausedUntil = try c.decodeIfPresent(Date.self, forKey: .pausedUntil)
         notifications = try c.decodeIfPresent(Bool.self, forKey: .notifications) ?? true
         menuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .menuBarIcon) ?? true
+        names = try c.decodeIfPresent([String: String].self, forKey: .names) ?? [:]
     }
+
+    /// Updates the names of chosen microphones that are connected and forgets those no longer chosen.
+    public mutating func rememberNames(_ devices: [Device]) {
+        let chosen = Set([primary].compactMap { $0 } + fallbacks)
+        names = names.filter { chosen.contains($0.key) }
+        for device in devices where chosen.contains(device.uid) && !device.name.isEmpty { names[device.uid] = device.name }
+    }
+
+    public func name(of uid: String) -> String { names[uid] ?? uid }
 
     public static func load(from url: URL) throws -> Config {
         guard FileManager.default.fileExists(atPath: url.path) else { return Config() }
